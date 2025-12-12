@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: hotel_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - mock
+    environment:
+      DATABASE_URL: postgresql://user:pass@db:5432/hotel_db
+
+  mock:
+    image: kennethreitz/httpbin
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres_data:
